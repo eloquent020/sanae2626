@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>자라나라 건강나무 - 초등학생 건강 습관 관리 v1.0</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Noto Sans KR & Jua for cute design) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f0fdf4;
+    }
+    .fancy-font {
+      font-family: 'Jua', sans-serif;
+    }
+    /* 스크롤바 숨기기 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #bbf7d0;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #86efac;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start pb-10">
+
+  <!-- 앱 전체 상단 헤더 -->
+  <header class="w-full max-w-md bg-green-600 text-white py-4 px-6 shadow-md rounded-b-3xl sticky top-0 z-50">
+    <div class="flex justify-between items-center">
+      <h1 class="text-2xl fancy-font tracking-wide flex items-center gap-2">
+        <i class="fa-solid fa-seedling text-yellow-300"></i> 자라나라 건강나무
+        <span class="text-[10px] bg-yellow-400 text-green-950 px-1.5 py-0.5 rounded-md">v1.0</span>
+      </h1>
+      <!-- 화면 모드 전환 탭 -->
+      <div class="bg-green-700 p-1 rounded-full flex gap-1 text-xs">
+        <button id="tab-student" onclick="switchView('student')" class="px-3 py-1.5 rounded-full font-bold transition bg-white text-green-700">
+          <i class="fa-solid fa-user-graduate mr-1"></i>학생
+        </button>
+        <button id="tab-teacher" onclick="switchView('teacher')" class="px-3 py-1.5 rounded-full font-bold transition text-green-100 hover:bg-green-800">
+          <i class="fa-solid fa-chalkboard-user mr-1"></i>선생님
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 (모바일 중심 가로폭 제한) -->
+  <main class="w-full max-w-md px-4 mt-6 flex-1">
+
+    <!-- ==============================================
+         [1] 학생 로그인 화면
+         ============================================== -->
+    <section id="student-login-view" class="bg-white rounded-3xl p-6 shadow-lg border border-green-100 transition-all duration-300">
+      <div class="text-center mb-6">
+        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+          <i class="fa-solid fa-child-reaching text-4xl text-green-600"></i>
+        </div>
+        <h2 class="text-2xl fancy-font text-gray-800">나의 건강나무 키우기</h2>
+        <p class="text-sm text-gray-500 mt-1">학년, 반, 번호를 쓰고 모험을 시작해요!</p>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-school mr-1 text-green-500"></i> 학급 정보</label>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <select id="login-grade" required class="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-400">
+                <option value="">학년</option>
+                <option value="3">3학년</option>
+                <option value="4">4학년</option>
+                <option value="5">5학년</option>
+                <option value="6">6학년</option>
+              </select>
+            </div>
+            <div>
+              <input type="number" id="login-class" placeholder="반" min="1" max="15" required class="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-400 text-center">
+            </div>
+            <div>
+              <input type="number" id="login-number" placeholder="번호" min="1" max="40" required class="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-400 text-center">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="login-name" class="block text-sm font-bold text-gray-700 mb-1"><i class="fa-solid fa-signature mr-1 text-green-500"></i> 이름</label>
+          <input type="text" id="login-name" placeholder="이름을 입력해주세요" required class="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-400">
+        </div>
+
+        <button type="submit" class="w-full py-4 bg-green-500 hover:bg-green-600 text-white font-bold rounded-2xl shadow-md hover:shadow-lg transition-all fancy-font text-lg tracking-wider">
+          나무 키우러 가기! <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==============================================
+         [2] 학생 메인 대시보드 (로그인 후)
+         ============================================== -->
+    <section id="student-main-view" class="hidden space-y-6">
+      
+      <!-- 학생 프로필 및 식물 캐릭터 영역 -->
+      <div class="bg-white rounded-3xl p-6 shadow-lg border border-green-100 relative overflow-hidden">
+        <!-- 배경 데코 -->
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-green-50 rounded-full -z-10"></div>
+        
+        <!-- 상단 로그아웃 및 프로필 -->
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <span class="bg-green-100 text-green-800 text-xs font-bold px-2.5 py-1 rounded-full" id="student-badge">
+              3학년 2반 15번
+            </span>
+            <h3 class="text-xl font-bold text-gray-800 mt-1" id="student-display-name">홍길동 어린이</h3>
+          </div>
+          <button onclick="handleLogout()" class="text-xs text-gray-400 hover:text-red-500 flex items-center gap-1">
+            <i class="fa-solid fa-right-from-bracket"></i> 로그아웃
+          </button>
+        </div>
+
+        <!-- 식물 캐릭터 및 비주얼 피드백 -->
+        <div class="flex flex-col items-center py-4 bg-gradient-to-b from-green-50/50 to-white rounded-2xl border border-green-50">
+          <!-- 식물 상태 그래픽 (SVG 아트) -->
+          <div class="w-32 h-32 mb-3 relative flex items-center justify-center">
+            <!-- 화분 베이스 고정 -->
+            <svg class="absolute bottom-1 w-16 h-10 text-amber-700" viewBox="0 0 100 60" fill="currentColor">
+              <polygon points="10,0 90,0 80,60 20,60"/>
+            </svg>
+            
+            <!-- 단계별 식물 SVG 표현 -->
+            <!-- 1단계: 새싹 -->
+            <svg id="plant-stage-1" class="absolute bottom-8 w-20 h-20 text-emerald-500 animate-bounce" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round">
+              <path d="M50,80 L50,40" stroke="#78350f" stroke-width="6"/>
+              <path d="M50,40 Q30,20 20,40 Q35,45 50,40" fill="#34d399"/>
+              <path d="M50,45 Q70,25 80,45 Q65,50 50,45" fill="#34d399"/>
+            </svg>
+            <!-- 2단계: 떡잎 (줄기가 길어지고 잎이 자람) -->
+            <svg id="plant-stage-2" class="absolute bottom-8 w-24 h-24 text-emerald-600 hidden" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round">
+              <path d="M50,80 Q45,50 50,20" stroke="#78350f" stroke-width="8"/>
+              <path d="M47,55 Q20,40 10,60 Q30,65 47,55" fill="#059669"/>
+              <path d="M51,40 Q80,25 90,45 Q70,50 51,40" fill="#059669"/>
+              <path d="M50,20 Q35,5 25,20 Q40,25 50,20" fill="#10b981"/>
+            </svg>
+            <!-- 3단계: 꽃봉오리 (꽃봉오리가 맺힘) -->
+            <svg id="plant-stage-3" class="absolute bottom-8 w-24 h-24 hidden" viewBox="0 0 100 100" stroke-linecap="round">
+              <!-- 줄기 -->
+              <path d="M50,80 Q45,45 50,25" stroke="#78350f" stroke-width="8" fill="none"/>
+              <!-- 잎사귀 -->
+              <path d="M48,60 Q20,45 15,65 Q35,70 48,60" fill="#047857"/>
+              <path d="M51,45 Q80,30 85,50 Q65,55 51,45" fill="#047857"/>
+              <!-- 봉오리 -->
+              <circle cx="50" cy="20" r="14" fill="#f43f5e"/>
+              <path d="M40,20 Q50,0 60,20" fill="#fda4af"/>
+            </svg>
+            <!-- 4단계: 무성한 나무와 열매 -->
+            <svg id="plant-stage-4" class="absolute bottom-8 w-28 h-28 hidden" viewBox="0 0 100 100" stroke-linecap="round">
+              <!-- 굵은 기둥 -->
+              <path d="M50,80 L50,45" stroke="#78350f" stroke-width="12" fill="none"/>
+              <!-- 나뭇잎 더미 -->
+              <circle cx="50" cy="35" r="28" fill="#047857"/>
+              <circle cx="35" cy="40" r="18" fill="#065f46"/>
+              <circle cx="65" cy="40" r="18" fill="#065f46"/>
+              <circle cx="50" cy="22" r="18" fill="#059669"/>
+              <!-- 빨간 사과 열매들 -->
+              <circle cx="40" cy="35" r="5" fill="#dc2626"/>
+              <circle cx="60" cy="32" r="5" fill="#dc2626"/>
+              <circle cx="50" cy="45" r="5" fill="#dc2626"/>
+            </svg>
+          </div>
+          
+          <!-- 식물 상태 텍스트 -->
+          <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded mb-2">
+            <span id="plant-level-name">아기 새싹</span> (Lv.<span id="plant-level">1</span>)
+          </span>
+
+          <!-- 경험치 프로그레스 바 -->
+          <div class="w-4/5">
+            <div class="flex justify-between text-[11px] text-gray-500 mb-1">
+              <span>오늘 성장 경험치</span>
+              <span id="xp-text">0 / 100 XP</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+              <div id="xp-progress-bar" class="bg-gradient-to-r from-green-400 to-emerald-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 연속 달성 스티커 현황판 ( Streak ) -->
+        <div class="mt-4 pt-4 border-t border-gray-100">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="text-sm font-bold text-gray-700 flex items-center gap-1">
+              <i class="fa-solid fa-fire text-orange-500"></i> 나의 연속 도전일
+            </h4>
+            <span class="text-sm font-black text-orange-600"><span id="streak-days">0</span>일째 매일 도전 중!</span>
+          </div>
+          
+          <!-- 스티커 가판대 -->
+          <div class="grid grid-cols-4 gap-2">
+            <!-- 3일 연속 스티커 -->
+            <div id="sticker-3" class="bg-gray-100 border border-gray-200 rounded-xl p-2 flex flex-col items-center justify-center opacity-40 transition-all duration-500">
+              <div class="text-xl">🥉</div>
+              <span class="text-[10px] font-bold text-gray-600 mt-1">3일 성공</span>
+            </div>
+            <!-- 5일 연속 스티커 -->
+            <div id="sticker-5" class="bg-gray-100 border border-gray-200 rounded-xl p-2 flex flex-col items-center justify-center opacity-40 transition-all duration-500">
+              <div class="text-xl">🥈</div>
+              <span class="text-[10px] font-bold text-gray-600 mt-1">5일 성공</span>
+            </div>
+            <!-- 7일 연속 스티커 -->
+            <div id="sticker-7" class="bg-gray-100 border border-gray-200 rounded-xl p-2 flex flex-col items-center justify-center opacity-40 transition-all duration-500">
+              <div class="text-xl">🥇</div>
+              <span class="text-[10px] font-bold text-gray-600 mt-1">7일 성공</span>
+            </div>
+            <!-- 완벽 식습관 스티커 (오늘 모든 미션 완료시 일시 활성화) -->
+            <div id="sticker-perfect" class="bg-gray-100 border border-gray-200 rounded-xl p-2 flex flex-col items-center justify-center opacity-40 transition-all duration-500">
+              <div class="text-xl">👑</div>
+              <span class="text-[10px] font-bold text-gray-600 mt-1">오늘 완벽</span>
+            </div>
+          </div>
+          
+          <!-- 치트 테스트 패널 (교사 및 테스트 편의성용 연속 일수 강제 조절) -->
+          <div class="mt-3 bg-slate-50 rounded-lg p-2 flex items-center justify-between border border-slate-200">
+            <span class="text-[10px] text-gray-500 font-medium">💡 연속일 테스트용 조절기</span>
+            <div class="flex gap-1">
+              <button onclick="adjustStreak(-1)" class="px-2 py-0.5 bg-gray-200 hover:bg-gray-300 rounded text-[10px] font-bold text-gray-700">-1일</button>
+              <button onclick="adjustStreak(1)" class="px-2 py-0.5 bg-green-200 hover:bg-green-300 rounded text-[10px] font-bold text-green-800">+1일</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오늘의 건강 미션 기록지 -->
+      <div class="bg-white rounded-3xl p-6 shadow-lg border border-green-100">
+        <h3 class="text-lg fancy-font text-gray-800 mb-4 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-check text-green-500"></i> 오늘의 건강 습관 기록하기
+        </h3>
+        
+        <div class="space-y-4">
+          <!-- O/X 미션 1 : 아침식사 -->
+          <div class="flex items-center justify-between p-3.5 bg-orange-50/50 rounded-2xl border border-orange-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600">
+                <i class="fa-solid fa-utensils"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-gray-800">아침밥 먹었나요?</h4>
+                <p class="text-[11px] text-gray-500">건강한 하루의 시작!</p>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="setOXHabit('breakfast', true)" id="btn-breakfast-o" class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-400 font-bold flex items-center justify-center transition">
+                O
+              </button>
+              <button onclick="setOXHabit('breakfast', false)" id="btn-breakfast-x" class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-400 font-bold flex items-center justify-center transition">
+                X
+              </button>
+            </div>
+          </div>
+
+          <!-- O/X 미션 2 : 급식 잔반 제로 -->
+          <div class="flex items-center justify-between p-3.5 bg-emerald-50/50 rounded-2xl border border-emerald-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600">
+                <i class="fa-solid fa-leaf"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-gray-800">급식을 다 먹었나요?</h4>
+                <p class="text-[11px] text-gray-500">남기지 않고 깨끗하게 잔반 제로!</p>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="setOXHabit('lunch', true)" id="btn-lunch-o" class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-400 font-bold flex items-center justify-center transition">
+                O
+              </button>
+              <button onclick="setOXHabit('lunch', false)" id="btn-lunch-x" class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-400 font-bold flex items-center justify-center transition">
+                X
+              </button>
+            </div>
+          </div>
+
+          <!-- O/X 미션 3 : 양치질 -->
+          <div class="flex items-center justify-between p-3.5 bg-blue-50/50 rounded-2xl border border-blue-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
+                <i class="fa-solid fa-tooth"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-gray-800">깨끗하게 양치했나요?</h4>
+                <p class="text-[11px] text-gray-500">식사 후에는 3분간 치카치카</p>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="setOXHabit('brush', true)" id="btn-brush-o" class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-400 font-bold flex items-center justify-center transition">
+                O
+              </button>
+              <button onclick="setOXHabit('brush', false)" id="btn-brush-x" class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-400 font-bold flex items-center justify-center transition">
+                X
+              </button>
+            </div>
+          </div>
+
+          <!-- 수치 조절 미션 1 : 물 마시기 -->
+          <div class="flex items-center justify-between p-3.5 bg-cyan-50/50 rounded-2xl border border-cyan-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-cyan-100 rounded-xl flex items-center justify-center text-cyan-600">
+                <i class="fa-solid fa-glass-water"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-gray-800">물 마신 양</h4>
+                <p class="text-[11px] text-gray-500">목표: 하루 6잔 이상마시기</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="adjustNumericHabit('water', -1)" class="w-8 h-8 rounded-full bg-cyan-100 hover:bg-cyan-200 text-cyan-700 font-bold flex items-center justify-center transition">
+                <i class="fa-solid fa-minus"></i>
+              </button>
+              <span class="text-lg font-black text-cyan-800 min-w-[30px] text-center" id="value-water">0컵</span>
+              <button onclick="adjustNumericHabit('water', 1)" class="w-8 h-8 rounded-full bg-cyan-500 hover:bg-cyan-600 text-white font-bold flex items-center justify-center transition">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- 수치 조절 미션 2 : 매일 운동하기 -->
+          <div class="flex items-center justify-between p-3.5 bg-yellow-50/50 rounded-2xl border border-yellow-100">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-yellow-100 rounded-xl flex items-center justify-center text-yellow-600">
+                <i class="fa-solid fa-person-running"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-gray-800">하루 운동 시간</h4>
+                <p class="text-[11px] text-gray-500">목표: 30분 이상 땀 흘리기</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="adjustNumericHabit('exercise', -10)" class="w-8 h-8 rounded-full bg-yellow-100 hover:bg-yellow-200 text-yellow-700 font-bold flex items-center justify-center transition text-xs">
+                -10
+              </button>
+              <span class="text-lg font-black text-yellow-800 min-w-[50px] text-center" id="value-exercise">0분</span>
+              <button onclick="adjustNumericHabit('exercise', 10)" class="w-8 h-8 rounded-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold flex items-center justify-center transition text-xs">
+                +10
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==============================================
+             [NEW] 구글 시트 전송 버튼 영역
+             ============================================== -->
+        <div class="mt-6 pt-6 border-t border-dashed border-green-200">
+          <button id="btn-submit-sheet" onclick="submitToGoogleSheet()" class="w-full py-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 fancy-font text-lg">
+            <i class="fa-solid fa-cloud-arrow-up text-yellow-300 animate-bounce"></i> 오늘의 기록 구글 시트에 제출하기
+          </button>
+          <p class="text-[10px] text-center text-gray-400 mt-2">※ 완료 후 제출을 누르면 선생님 구글 시트에 실시간으로 기록이 누적됩니다.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==============================================
+         [3] 영양교사(관리자) 관리자 화면
+         ============================================== -->
+    <section id="teacher-view" class="hidden space-y-6">
+      
+      <!-- 선생님 알림판 정보 -->
+      <div class="bg-emerald-800 text-white rounded-3xl p-6 shadow-lg relative overflow-hidden">
+        <h3 class="text-xl fancy-font mb-1"><i class="fa-solid fa-compass"></i> 영양교사 습관 모니터링</h3>
+        <p class="text-xs text-green-200">우리 학생들의 오늘의 실천 데이터를 수집하고 피드백합니다.</p>
+        
+        <div class="grid grid-cols-2 gap-4 mt-4">
+          <div class="bg-emerald-900/40 p-3 rounded-2xl border border-emerald-700">
+            <span class="text-[10px] text-emerald-300 block">오늘 총 참여자</span>
+            <span class="text-2xl font-black text-yellow-300" id="teacher-stats-count">0명</span>
+          </div>
+          <div class="bg-emerald-900/40 p-3 rounded-2xl border border-emerald-700">
+            <span class="text-[10px] text-emerald-300 block">평균 습관 완료율</span>
+            <span class="text-2xl font-black text-green-300" id="teacher-stats-percent">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 현황 구분 탭 -->
+      <div class="bg-white rounded-2xl p-2 shadow-sm border border-gray-100 flex gap-2">
+        <button id="btn-tab-list" onclick="switchTeacherSubTab('list')" class="flex-1 py-2 text-xs font-bold rounded-xl transition bg-green-500 text-white">
+          <i class="fa-solid fa-users-viewfinder mr-1"></i> 오늘 완료/미완료 명단
+        </button>
+        <button id="btn-tab-streak" onclick="switchTeacherSubTab('streak')" class="flex-1 py-2 text-xs font-bold rounded-xl transition text-gray-600 hover:bg-gray-50">
+          <i class="fa-solid fa-award mr-1"></i> 보상 대상자 추적
+        </button>
+      </div>
+
+      <!-- 서브탭 CONTENT 1: 오늘 완료/미완료 리스트 -->
+      <div id="sub-view-list" class="space-y-4">
+        <!-- 완료 학생 리스트 -->
+        <div class="bg-white rounded-2xl p-5 shadow-md border border-green-100">
+          <h4 class="text-sm font-bold text-green-700 mb-3 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+            오늘 미션 완료 학생 <span class="bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded-full font-black" id="done-count">0</span>
+          </h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-gray-100 text-gray-500">
+                  <th class="py-2">학반/번호</th>
+                  <th class="py-2">이름</th>
+                  <th class="py-2 text-right">상태</th>
+                </tr>
+              </thead>
+              <tbody id="done-students-table" class="divide-y divide-gray-50 text-gray-700">
+                <!-- 동적 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 미완료 학생 리스트 -->
+        <div class="bg-white rounded-2xl p-5 shadow-md border border-red-100">
+          <h4 class="text-sm font-bold text-red-600 mb-3 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+            오늘 도전 중인(미완료) 학생 <span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded-full font-black" id="todo-count">0</span>
+          </h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-gray-100 text-gray-500">
+                  <th class="py-2">학반/번호</th>
+                  <th class="py-2">이름</th>
+                  <th class="py-2">부족한 미션</th>
+                </tr>
+              </thead>
+              <tbody id="todo-students-table" class="divide-y divide-gray-50 text-gray-700">
+                <!-- 동적 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 서브탭 CONTENT 2: 연속 달성 보상 대상자 추적 -->
+      <div id="sub-view-streak" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-md border border-amber-100">
+          <div class="mb-4">
+            <h4 class="text-sm font-bold text-amber-800 flex items-center gap-1.5">
+              👑 연속 도전에 성공한 우수 건강 어린이
+            </h4>
+            <p class="text-[11px] text-gray-400 mt-1">3일, 5일, 7일 이상 습관을 거르지 않고 기록하여 오프라인 칭찬 및 보상 수여 대상이 된 아이들입니다.</p>
+          </div>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-gray-100 text-gray-500">
+                  <th class="py-2">학반/번호</th>
+                  <th class="py-2">이름</th>
+                  <th class="py-2 text-center">연속 도전일</th>
+                  <th class="py-2 text-right">보상 획득 상태</th>
+                </tr>
+              </thead>
+              <tbody id="streak-rewards-table" class="divide-y divide-gray-50 text-gray-700">
+                <!-- 동적 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- [NEW] 구글 시트 연동 설정 카드 -->
+      <div class="bg-white rounded-2xl p-5 shadow-md border border-indigo-100">
+        <h4 class="text-sm font-bold text-indigo-800 mb-3 flex items-center gap-1.5">
+          <i class="fa-solid fa-file-excel"></i> 구글 스프레드시트 연동 설정
+        </h4>
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">연동할 구글 웹 앱 URL</label>
+            <input type="text" id="config-gas-url" onchange="saveGasUrl()" placeholder="https://script.google.com/macros/s/.../exec" class="w-full p-2.5 border border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <p class="text-[10px] text-gray-400 mt-1">※ 배포한 구글 앱스 스크립트 웹 앱 URL 주소를 넣어주세요.</p>
+          </div>
+          <div class="p-3 bg-indigo-50 text-indigo-900 rounded-xl leading-relaxed text-[11px] space-y-1">
+            <p class="font-bold">🔗 연동 구글 시트 주소:</p>
+            <p class="truncate select-all text-indigo-700 bg-white p-1 rounded border border-indigo-200 font-mono">https://docs.google.com/spreadsheets/d/1Dh6-8kDfF1PrJLMo2apDw4-62UaMMBiaHUz9uvfgbrs</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 초기화 및 샘플 생성 패널 -->
+      <div class="bg-gray-100 rounded-2xl p-4 border border-gray-200">
+        <h4 class="text-xs font-bold text-gray-600 mb-2">선생님 도구상자 (데이터 관리)</h4>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="loadSampleData()" class="px-3 py-2 bg-blue-500 text-white rounded-xl text-xs font-bold hover:bg-blue-600 transition">
+            <i class="fa-solid fa-database mr-1"></i> 테스트용 샘플 입력
+          </button>
+          <button onclick="clearAllData()" class="px-3 py-2 bg-red-500 text-white rounded-xl text-xs font-bold hover:bg-red-600 transition">
+            <i class="fa-solid fa-trash-can mr-1"></i> 모든 데이터 초기화
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 보상 스티커 획득 팝업 축하 레이어 -->
+  <div id="modal-celebration" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl p-6 text-center max-w-sm w-full shadow-2xl border-4 border-yellow-300 animate-scale-up">
+      <div class="text-6xl mb-3">🎉</div>
+      <h3 class="text-2xl fancy-font text-gray-800" id="modal-title">연속 3일 달성 성공!</h3>
+      <p class="text-sm text-gray-500 mt-2" id="modal-desc">매일매일 정말 훌륭하게 습관을 실천하고 있어요! 멋진 스티커와 보상을 획득했습니다.</p>
+      
+      <div class="my-5 w-24 h-24 bg-yellow-50 rounded-full border-2 border-yellow-200 flex items-center justify-center mx-auto text-4xl shadow-inner animate-pulse" id="modal-badge-icon">
+        🥉
+      </div>
+      
+      <button onclick="closeModal()" class="w-full py-3 bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-extrabold rounded-2xl text-md fancy-font shadow-md transition">
+        확인 완료!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==============================================
+    // [앱 전역 상태 관리 및 초기화]
+    // ==============================================
+    let currentStudent = null; // 현재 로그인 중인 학생 객체
+
+    // 로컬 스토리지에서 유저 데이터 배열 로드 (혹은 신규 생성)
+    let usersDb = JSON.parse(localStorage.getItem('healthTree_usersDb')) || [];
+    
+    // 구글 스크립트 중개 URL 세팅 로드
+    let googleAppsScriptUrl = localStorage.getItem('healthTree_gasUrl') || '';
+
+    // 가상 데이터 세팅을 위한 도구
+    function saveDb() {
+      localStorage.setItem('healthTree_usersDb', JSON.stringify(usersDb));
+      if (currentStudent) {
+        // 현재 로그인된 유저의 최신 상태 갱신
+        currentStudent = usersDb.find(u => u.id === currentStudent.id);
+      }
+    }
+
+    // 구글 스크립트 주소 교사 관리 폼에서 변경 시 호출
+    function saveGasUrl() {
+      const urlInput = document.getElementById('config-gas-url').value.trim();
+      googleAppsScriptUrl = urlInput;
+      localStorage.setItem('healthTree_gasUrl', urlInput);
+    }
+
+    // 앱 시작 시 구동
+    window.onload = function() {
+      switchView('student');
+      // 구글 스크립트 주소 있으면 초기값 바인딩
+      if (googleAppsScriptUrl) {
+        const urlInput = document.getElementById('config-gas-url');
+        if (urlInput) urlInput.value = googleAppsScriptUrl;
+      }
+    };
+
+    // ==============================================
+    // [탭 및 화면 전환 로직]
+    // ==============================================
+    function switchView(view) {
+      const tabStudent = document.getElementById('tab-student');
+      const tabTeacher = document.getElementById('tab-teacher');
+      
+      const loginView = document.getElementById('student-login-view');
+      const mainView = document.getElementById('student-main-view');
+      const teacherView = document.getElementById('teacher-view');
+
+      if (view === 'student') {
+        // 학생 탭 활성화
+        tabStudent.className = "px-3 py-1.5 rounded-full font-bold transition bg-white text-green-700";
+        tabTeacher.className = "px-3 py-1.5 rounded-full font-bold transition text-green-100 hover:bg-green-800";
+        teacherView.classList.add('hidden');
+        
+        if (currentStudent) {
+          loginView.classList.add('hidden');
+          mainView.classList.remove('hidden');
+          renderStudentDashboard();
+        } else {
+          loginView.classList.remove('hidden');
+          mainView.classList.add('hidden');
+        }
+      } else if (view === 'teacher') {
+        // 선생님 탭 활성화
+        tabTeacher.className = "px-3 py-1.5 rounded-full font-bold transition bg-white text-green-700";
+        tabStudent.className = "px-3 py-1.5 rounded-full font-bold transition text-green-100 hover:bg-green-800";
+        
+        loginView.classList.add('hidden');
+        mainView.classList.add('hidden');
+        teacherView.classList.remove('hidden');
+        
+        // 시트주소 인풋 밸류 동기화
+        if (document.getElementById('config-gas-url')) {
+          document.getElementById('config-gas-url').value = googleAppsScriptUrl;
+        }
+
+        renderTeacherDashboard();
+      }
+    }
+
+    // 선생님 내부 탭 전환 (리스트 vs 연속 보상)
+    function switchTeacherSubTab(subTab) {
+      const btnTabList = document.getElementById('btn-tab-list');
+      const btnTabStreak = document.getElementById('btn-tab-streak');
+      const viewList = document.getElementById('sub-view-list');
+      const viewStreak = document.getElementById('sub-view-streak');
+
+      if (subTab === 'list') {
+        btnTabList.className = "flex-1 py-2 text-xs font-bold rounded-xl transition bg-green-500 text-white";
+        btnTabStreak.className = "flex-1 py-2 text-xs font-bold rounded-xl transition text-gray-600 hover:bg-gray-50";
+        viewList.classList.remove('hidden');
+        viewStreak.classList.add('hidden');
+      } else {
+        btnTabStreak.className = "flex-1 py-2 text-xs font-bold rounded-xl transition bg-green-500 text-white";
+        btnTabList.className = "flex-1 py-2 text-xs font-bold rounded-xl transition text-gray-600 hover:bg-gray-50";
+        viewList.classList.add('hidden');
+        viewStreak.classList.remove('hidden');
+      }
+    }
+
+
+    // ==============================================
+    // [학생 로그인 / 로그아웃 시스템]
+    // ==============================================
+    function handleLogin(e) {
+      e.preventDefault();
+      const grade = document.getElementById('login-grade').value;
+      const classNo = document.getElementById('login-class').value;
+      const number = document.getElementById('login-number').value;
+      const name = document.getElementById('login-name').value.trim();
+
+      if (!grade || !classNo || !number || !name) return;
+
+      // 간편 고유 ID 생성 (학년-반-번호)
+      const userId = `${grade}-${classNo}-${number}`;
+
+      // 기존 유저 있는지 조회
+      let student = usersDb.find(u => u.id === userId);
+
+      if (!student) {
+        // 새로운 유저 생성
+        student = {
+          id: userId,
+          grade: parseInt(grade),
+          class: parseInt(classNo),
+          number: parseInt(number),
+          name: name,
+          habits: {
+            breakfast: null, // null(기록 안 함), true(O), false(X)
+            lunch: null,
+            brush: null,
+            water: 0,       // 수치형
+            exercise: 0     // 수치형
+          },
+          streak: 0,
+          xp: 0
+        };
+        usersDb.push(student);
+        saveDb();
+      } else {
+        // 이름 불일치 시 실명 정보 최신화
+        if (student.name !== name) {
+          student.name = name;
+          saveDb();
+        }
+      }
+
+      currentStudent = student;
+      
+      // 입력 폼 청소
+      document.getElementById('login-form').reset();
+      
+      // 메인 대시보드로 즉시 전환
+      switchView('student');
+    }
+
+    function handleLogout() {
+      currentStudent = null;
+      switchView('student');
+    }
+
+
+    // ==============================================
+    // [학생 대시보드 - 데이터 바인딩 및 상호작용]
+    // ==============================================
+    function renderStudentDashboard() {
+      if (!currentStudent) return;
+
+      // 프로필 바인딩
+      document.getElementById('student-badge').innerText = `${currentStudent.grade}학년 ${currentStudent.class}반 ${currentStudent.number}번`;
+      document.getElementById('student-display-name').innerText = `${currentStudent.name} 어린이`;
+      document.getElementById('streak-days').innerText = currentStudent.streak;
+
+      // 성장 레벨 및 경험치 바인딩
+      const levelInfo = calculateLevel(currentStudent.xp);
+      document.getElementById('plant-level').innerText = levelInfo.level;
+      document.getElementById('plant-level-name').innerText = levelInfo.name;
+      document.getElementById('xp-text').innerText = `${levelInfo.currentXp} / ${levelInfo.nextLevelThreshold} XP`;
+      document.getElementById('xp-progress-bar').style.width = `${(levelInfo.currentXp / levelInfo.nextLevelThreshold) * 100}%`;
+
+      // 식물 비주얼 스위칭
+      for (let i = 1; i <= 4; i++) {
+        const stageSvg = document.getElementById(`plant-stage-${i}`);
+        if (i === levelInfo.stage) {
+          stageSvg.classList.remove('hidden');
+        } else {
+          stageSvg.classList.add('hidden');
+        }
+      }
+
+      // 스티커 보드 업데이트
+      updateStickerBoard();
+
+      // 습관 버튼 상태 업데이트
+      updateHabitUI();
+    }
+
+    // 경험치 단계 수식 (총 4단계 식물 변화)
+    function calculateLevel(xp) {
+      if (xp < 100) {
+        return { level: 1, name: "아기 새싹", stage: 1, currentXp: xp, nextLevelThreshold: 100 };
+      } else if (xp < 250) {
+        return { level: 2, name: "파릇파릇 떡잎", stage: 2, currentXp: xp - 100, nextLevelThreshold: 150 };
+      } else if (xp < 450) {
+        return { level: 3, name: "예쁜 꽃봉오리", stage: 3, currentXp: xp - 250, nextLevelThreshold: 200 };
+      } else {
+        // 만렙
+        return { level: 4, name: "탐스러운 보석나무", stage: 4, currentXp: Math.min(250, xp - 450), nextLevelThreshold: 250 };
+      }
+    }
+
+    // 스티커 활성화 여부
+    function updateStickerBoard() {
+      const streak = currentStudent.streak;
+      const s3 = document.getElementById('sticker-3');
+      const s5 = document.getElementById('sticker-5');
+      const s7 = document.getElementById('sticker-7');
+      const sPerfect = document.getElementById('sticker-perfect');
+
+      // 3일 스티커
+      if (streak >= 3) {
+        s3.classList.remove('opacity-40', 'bg-gray-100');
+        s3.classList.add('bg-amber-100', 'border-amber-400');
+      } else {
+        s3.classList.add('opacity-40', 'bg-gray-100');
+        s3.classList.remove('bg-amber-100', 'border-amber-400');
+      }
+
+      // 5일 스티커
+      if (streak >= 5) {
+        s5.classList.remove('opacity-40', 'bg-gray-100');
+        s5.classList.add('bg-slate-200', 'border-slate-400');
+      } else {
+        s5.classList.add('opacity-40', 'bg-gray-100');
+        s5.classList.remove('bg-slate-200', 'border-slate-400');
+      }
+
+      // 7일 스티커
+      if (streak >= 7) {
+        s7.classList.remove('opacity-40', 'bg-gray-100');
+        s7.classList.add('bg-yellow-100', 'border-yellow-400');
+      } else {
+        s7.classList.add('opacity-40', 'bg-gray-100');
+        s7.classList.remove('bg-yellow-100', 'border-yellow-400');
+      }
+
+      // 완벽 습관 (오늘 미션 전체 완료 시 활성화)
+      if (checkTodayPerfect(currentStudent)) {
+        sPerfect.classList.remove('opacity-40', 'bg-gray-100');
+        sPerfect.classList.add('bg-rose-100', 'border-rose-400');
+      } else {
+        sPerfect.classList.add('opacity-40', 'bg-gray-100');
+        sPerfect.classList.remove('bg-rose-100', 'border-rose-400');
+      }
+    }
+
+    // 오늘 미션을 완전히 정직하게 다 끝냈는지 확인
+    function checkTodayPerfect(student) {
+      const h = student.habits;
+      return (
+        h.breakfast === true &&
+        h.lunch === true &&
+        h.brush === true &&
+        h.water >= 6 &&
+        h.exercise >= 30
+      );
+    }
+
+    // 습관 기록 입력 UI 동적 변화 적용
+    function updateHabitUI() {
+      const habits = currentStudent.habits;
+
+      // 1. 아침
+      const btnAB_O = document.getElementById('btn-breakfast-o');
+      const btnAB_X = document.getElementById('btn-breakfast-x');
+      resetOXButtons(btnAB_O, btnAB_X);
+      if (habits.breakfast === true) {
+        btnAB_O.className = "w-10 h-10 rounded-xl bg-orange-500 text-white font-bold flex items-center justify-center shadow-md scale-105 transition-all";
+      } else if (habits.breakfast === false) {
+        btnAB_X.className = "w-10 h-10 rounded-xl bg-gray-600 text-white font-bold flex items-center justify-center shadow-md scale-105 transition-all";
+      }
+
+      // 2. 급식
+      const btnL_O = document.getElementById('btn-lunch-o');
+      const btnL_X = document.getElementById('btn-lunch-x');
+      resetOXButtons(btnL_O, btnL_X);
+      if (habits.lunch === true) {
+        btnL_O.className = "w-10 h-10 rounded-xl bg-emerald-500 text-white font-bold flex items-center justify-center shadow-md scale-105 transition-all";
+      } else if (habits.lunch === false) {
+        btnL_X.className = "w-10 h-10 rounded-xl bg-gray-600 text-white font-bold flex items-center justify-center shadow-md scale-105 transition-all";
+      }
+
+      // 3. 양치
+      const btnB_O = document.getElementById('btn-brush-o');
+      const btnB_X = document.getElementById('btn-brush-x');
+      resetOXButtons(btnB_O, btnB_X);
+      if (habits.brush === true) {
+        btnB_O.className = "w-10 h-10 rounded-xl bg-blue-500 text-white font-bold flex items-center justify-center shadow-md scale-105 transition-all";
+      } else if (habits.brush === false) {
+        btnB_X.className = "w-10 h-10 rounded-xl bg-gray-600 text-white font-bold flex items-center justify-center shadow-md scale-105 transition-all";
+      }
+
+      // 4. 수치조절: 물 마시기
+      document.getElementById('value-water').innerText = `${habits.water}컵`;
+      if (habits.water >= 6) {
+        document.getElementById('value-water').className = "text-lg font-black text-blue-600 min-w-[30px] text-center animate-pulse";
+      } else {
+        document.getElementById('value-water').className = "text-lg font-black text-cyan-800 min-w-[30px] text-center";
+      }
+
+      // 5. 수치조절: 운동
+      document.getElementById('value-exercise').innerText = `${habits.exercise}분`;
+      if (habits.exercise >= 30) {
+        document.getElementById('value-exercise').className = "text-lg font-black text-amber-500 min-w-[50px] text-center animate-pulse";
+      } else {
+        document.getElementById('value-exercise').className = "text-lg font-black text-yellow-800 min-w-[50px] text-center";
+      }
+    }
+
+    function resetOXButtons(btnO, btnX) {
+      btnO.className = "w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-400 font-bold flex items-center justify-center transition";
+      btnX.className = "w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-400 font-bold flex items-center justify-center transition";
+    }
+
+    // ==============================================
+    // [습관 기록 이벤트 및 보상 시스템]
+    // ==============================================
+    function setOXHabit(habitKey, value) {
+      if (!currentStudent) return;
+      
+      const previousValue = currentStudent.habits[habitKey];
+      currentStudent.habits[habitKey] = value;
+
+      // 경험치 보상 판정
+      if (previousValue === null) {
+        currentStudent.xp += 15;
+      }
+
+      checkAndAwardPerfect();
+      saveDb();
+      renderStudentDashboard();
+    }
+
+    function adjustNumericHabit(habitKey, diff) {
+      if (!currentStudent) return;
+
+      const currVal = currentStudent.habits[habitKey] || 0;
+      let newVal = currVal + diff;
+      if (newVal < 0) newVal = 0;
+
+      currentStudent.habits[habitKey] = newVal;
+
+      if (diff > 0) {
+        currentStudent.xp += 2;
+      }
+
+      checkAndAwardPerfect();
+      saveDb();
+      renderStudentDashboard();
+    }
+
+    // 오늘 완벽하게 모든 습관을 마쳤을 시 축하 팝업 띄우는 장치
+    function checkAndAwardPerfect() {
+      const isPerfect = checkTodayPerfect(currentStudent);
+      if (isPerfect) {
+        if (!currentStudent.hasPerfectTriggered) {
+          currentStudent.hasPerfectTriggered = true;
+          currentStudent.xp += 30;
+          showCelebrationModal("오늘의 완벽 습관 달성!", "식생활과 생활습관 미션을 모두 해냈어요! 정말 대단해요! 보너스 30XP를 획득했어요.", "👑");
+        }
+      } else {
+        currentStudent.hasPerfectTriggered = false;
+      }
+    }
+
+    // 치트성 연속 도전일 수동 조정 (테스트용)
+    function adjustStreak(val) {
+      if (!currentStudent) return;
+      
+      let nextStreak = (currentStudent.streak || 0) + val;
+      if (nextStreak < 0) nextStreak = 0;
+
+      if (nextStreak === 3 && currentStudent.streak < 3) {
+        showCelebrationModal("연속 3일 돌파! 🥉", "꾸준히 참여하는 모습이 아름다워요! 3일 연속 도전 브론즈 스티커를 받았습니다.", "🥉");
+      } else if (nextStreak === 5 && currentStudent.streak < 5) {
+        showCelebrationModal("연속 5일 완벽 정복! 🥈", "벌써 5일 연속이라니요! 영양 선생님도 깜짝 놀라실 실천력! 실버 스티커 획득!", "🥈");
+      } else if (nextStreak === 7 && currentStudent.streak < 7) {
+        showCelebrationModal("영광의 7일 연속 달성! 🥇", "초록초록 건강 대장 어린이 탄생! 대망의 골드 스티커를 가방에 쏙 넣었어요!", "🥇");
+      }
+
+      currentStudent.streak = nextStreak;
+      saveDb();
+      renderStudentDashboard();
+    }
+
+
+    // ==============================================
+    // [구글 시트 전송 처리 로직]
+    // ==============================================
+    function submitToGoogleSheet() {
+      if (!currentStudent) return;
+
+      if (!googleAppsScriptUrl) {
+        showCelebrationModal("설정 필요 ⚙️", "영양교사 선생님 화면으로 이동하여 '구글 시트 연동 설정'에 앱스 스크립트 웹 앱 URL을 먼저 기입해주세요!", "⚠️");
+        return;
+      }
+
+      const btnSubmit = document.getElementById('btn-submit-sheet');
+      const originalText = btnSubmit.innerHTML;
+
+      // 제출 상태 비주얼 처리
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> 구글 시트로 전송하는 중...`;
+
+      // 가공 전송할 Payload 빌드
+      // 날짜 데이터 자동 생성
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const payload = {
+        date: todayStr,
+        id: currentStudent.id,
+        grade: currentStudent.grade,
+        class: currentStudent.class,
+        number: currentStudent.number,
+        name: currentStudent.name,
+        breakfast: currentStudent.habits.breakfast === true ? 'O' : (currentStudent.habits.breakfast === false ? 'X' : '-'),
+        lunch: currentStudent.habits.lunch === true ? 'O' : (currentStudent.habits.lunch === false ? 'X' : '-'),
+        brush: currentStudent.habits.brush === true ? 'O' : (currentStudent.habits.brush === false ? 'X' : '-'),
+        water: currentStudent.habits.water,
+        exercise: currentStudent.habits.exercise,
+        streak: currentStudent.streak,
+        xp: currentStudent.xp
+      };
+
+      // fetch API를 이용해 Google Apps Script에 POST 전송
+      // Content-Type을 'text/plain'으로 설정하여 브라우저의 Preflight(OPTIONS) 보안 검사를 피하고 안전하게 수신을 보장합니다.
+      fetch(googleAppsScriptUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('네트워크 응답 오류');
+        }
+        return response.json();
+      })
+      .then((res) => {
+        // 전송 완료 시 성공 모달 및 UI 복구
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = originalText;
+        if (res && res.status === 'success') {
+          showCelebrationModal("제출 완료! ☁️", `${currentStudent.name} 어린이의 오늘의 식습관 기록이 구글 스프레드시트에 안전하게 누적 기입되었습니다!`, "💚");
+        } else {
+          showCelebrationModal("전송 실패 😢", "구글 시트 처리 중 오류가 발생했습니다: " + (res ? res.message : '알 수 없는 오류'), "❌");
+        }
+      })
+      .catch((error) => {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = originalText;
+        console.error("전송 에러:", error);
+        showCelebrationModal("전송 실패 😢", "구글 앱스 스크립트 연결 실패! 교사용 탭에서 배포 설정(액세스 권한: 모든 사람)과 웹 앱 URL 주소를 확인해주세요.", "❌");
+      });
+    }
+
+
+    // ==============================================
+    // [모달 알림 팝업 제어]
+    // ==============================================
+    function showCelebrationModal(title, desc, icon) {
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-desc').innerText = desc;
+      document.getElementById('modal-badge-icon').innerText = icon;
+      document.getElementById('modal-celebration').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-celebration').classList.add('hidden');
+    }
+
+
+    // ==============================================
+    // [교사용 대시보드 - 데이터 분석 및 명단 출력]
+    // ==============================================
+    function renderTeacherDashboard() {
+      const statsCountEl = document.getElementById('teacher-stats-count');
+      const statsPercentEl = document.getElementById('teacher-stats-percent');
+
+      if (usersDb.length === 0) {
+        statsCountEl.innerText = "0명";
+        statsPercentEl.innerText = "0%";
+        document.getElementById('done-students-table').innerHTML = `<tr><td colspan="3" class="text-center py-4 text-gray-400 text-xs">참여한 학생이 아직 없습니다.</td></tr>`;
+        document.getElementById('todo-students-table').innerHTML = `<tr><td colspan="3" class="text-center py-4 text-gray-400 text-xs">도전 중인 학생이 없습니다.</td></tr>`;
+        document.getElementById('streak-rewards-table').innerHTML = `<tr><td colspan="4" class="text-center py-4 text-gray-400 text-xs">연속 도전자가 없습니다.</td></tr>`;
+        document.getElementById('done-count').innerText = "0";
+        document.getElementById('todo-count').innerText = "0";
+        return;
+      }
+
+      const totalStudents = usersDb.length;
+      statsCountEl.innerText = `${totalStudents}명`;
+
+      let totalItems = totalStudents * 5;
+      let completedItemsCount = 0;
+
+      const doneList = [];
+      const todoList = [];
+      const streakList = [];
+
+      usersDb.forEach(student => {
+        let studentCompletedCount = 0;
+        const missingHabits = [];
+
+        if (student.habits.breakfast === true) {
+          studentCompletedCount++;
+          completedItemsCount++;
+        } else {
+          missingHabits.push("아침밥🍚");
+        }
+
+        if (student.habits.lunch === true) {
+          studentCompletedCount++;
+          completedItemsCount++;
+        } else {
+          missingHabits.push("급식🥬");
+        }
+
+        if (student.habits.brush === true) {
+          studentCompletedCount++;
+          completedItemsCount++;
+        } else {
+          missingHabits.push("양치질🪥");
+        }
+
+        if (student.habits.water >= 6) {
+          studentCompletedCount++;
+          completedItemsCount++;
+        } else {
+          missingHabits.push(`물부족(${student.habits.water}/6컵)`);
+        }
+
+        if (student.habits.exercise >= 30) {
+          studentCompletedCount++;
+          completedItemsCount++;
+        } else {
+          missingHabits.push(`운동부족(${student.habits.exercise}/30분)`);
+        }
+
+        if (studentCompletedCount === 5) {
+          doneList.push(student);
+        } else {
+          todoList.push({
+            student: student,
+            missing: missingHabits
+          });
+        }
+
+        if (student.streak >= 3) {
+          streakList.push(student);
+        }
+      });
+
+      const avgPercent = Math.round((completedItemsCount / totalItems) * 100);
+      statsPercentEl.innerText = `${avgPercent}%`;
+
+      // UI 렌더링 - (1) 완료 명단
+      document.getElementById('done-count').innerText = doneList.length;
+      const doneTable = document.getElementById('done-students-table');
+      if (doneList.length === 0) {
+        doneTable.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-gray-400">오늘 완료한 학생이 아직 없습니다.</td></tr>`;
+      } else {
+        doneTable.innerHTML = doneList.map(st => `
+          <tr class="hover:bg-green-50/50">
+            <td class="py-2.5 font-semibold text-gray-900">${st.grade}학년 ${st.class}반 ${st.number}번</td>
+            <td class="py-2.5 font-bold text-gray-800">${st.name}</td>
+            <td class="py-2.5 text-right text-green-600 font-bold">
+              <span class="bg-green-100 text-green-800 px-2.5 py-0.5 rounded-full text-[10px]">
+                <i class="fa-solid fa-square-check"></i> 모든 미션 완료
+              </span>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // UI 렌더링 - (2) 미완료 명단
+      document.getElementById('todo-count').innerText = todoList.length;
+      const todoTable = document.getElementById('todo-students-table');
+      if (todoList.length === 0) {
+        todoTable.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-gray-400">미완료 학생이 없습니다! 전원 완벽! 🥳</td></tr>`;
+      } else {
+        todoTable.innerHTML = todoList.map(item => `
+          <tr class="hover:bg-red-50/30">
+            <td class="py-2.5 font-semibold text-gray-900">${item.student.grade}학년 ${item.student.class}반 ${item.student.number}번</td>
+            <td class="py-2.5 font-bold text-gray-800">${item.student.name}</td>
+            <td class="py-2.5">
+              <div class="flex flex-wrap gap-1">
+                ${item.missing.map(m => `<span class="bg-red-50 text-red-600 border border-red-200 px-1.5 py-0.5 rounded-md text-[10px] font-medium">${m}</span>`).join('')}
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // UI 렌더링 - (3) 연속 칭찬 보상 스티커 대장
+      const streakTable = document.getElementById('streak-rewards-table');
+      if (streakList.length === 0) {
+        streakTable.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-gray-400">3일 연속 이상 달성한 학생이 아직 없습니다.</td></tr>`;
+      } else {
+        streakList.sort((a, b) => b.streak - a.streak);
+        
+        streakTable.innerHTML = streakList.map(st => {
+          let rewardBadges = [];
+          if (st.streak >= 3) rewardBadges.push(`<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md text-[10px] font-bold">🥉 3일 스티커</span>`);
+          if (st.streak >= 5) rewardBadges.push(`<span class="bg-slate-100 text-slate-800 border border-slate-300 px-2 py-0.5 rounded-md text-[10px] font-bold">🥈 5일 스티커</span>`);
+          if (st.streak >= 7) rewardBadges.push(`<span class="bg-yellow-100 text-yellow-800 border border-yellow-300 px-2 py-0.5 rounded-md text-[10px] font-bold">🥇 7일 스티커</span>`);
+
+          return `
+            <tr class="hover:bg-amber-50/30">
+              <td class="py-3 font-semibold text-gray-900">${st.grade}학년 ${st.class}반 ${st.number}번</td>
+              <td class="py-3 font-bold text-gray-800">${st.name}</td>
+              <td class="py-3 text-center text-orange-600 font-extrabold text-sm">${st.streak}일 연속</td>
+              <td class="py-3 text-right">
+                <div class="flex justify-end gap-1 flex-wrap">
+                  ${rewardBadges.join('')}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+
+    // ==============================================
+    // [교사용 관리 및 테스트 시뮬레이터 샘플 데이터]
+    // ==============================================
+    function loadSampleData() {
+      const samples = [
+        {
+          id: "3-1-12", grade: 3, class: 1, number: 12, name: "김지우",
+          habits: { breakfast: true, lunch: true, brush: true, water: 7, exercise: 40 },
+          streak: 5, xp: 120
+        },
+        {
+          id: "4-2-5", grade: 4, class: 2, number: 5, name: "이민준",
+          habits: { breakfast: true, lunch: false, brush: true, water: 4, exercise: 20 },
+          streak: 2, xp: 45
+        },
+        {
+          id: "5-3-22", grade: 5, class: 3, number: 22, name: "박서아",
+          habits: { breakfast: true, lunch: true, brush: true, water: 6, exercise: 30 },
+          streak: 8, xp: 520
+        },
+        {
+          id: "6-1-1", grade: 6, class: 1, number: 1, name: "최도윤",
+          habits: { breakfast: null, lunch: null, brush: null, water: 0, exercise: 0 },
+          streak: 0, xp: 0
+        },
+        {
+          id: "3-2-29", grade: 3, class: 2, number: 29, name: "윤하은",
+          habits: { breakfast: true, lunch: true, brush: true, water: 8, exercise: 50 },
+          streak: 3, xp: 95
+        }
+      ];
+
+      usersDb = samples;
+      saveDb();
+      renderTeacherDashboard();
+      
+      showCelebrationModal("샘플 데이터 탑재 성공!", "선생님 화면 테스트를 돕기 위한 5명의 가상 학생 프로필과 기록이 주입되었습니다.", "📊");
+    }
+
+    function clearAllData() {
+      if (confirm("정말로 모든 학생의 기록 데이터와 식물 성장 기록을 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.")) {
+        usersDb = [];
+        currentStudent = null;
+        saveDb();
+        renderTeacherDashboard();
+        alert("모든 데이터가 완벽하게 초기화되었습니다.");
+        switchView('student');
+      }
+    }
+  </script>
+</body>
+</html>
